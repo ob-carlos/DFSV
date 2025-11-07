@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Inspección - Nose Wheel P/N 3-1426</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .header .subtitle {
+            font-size: 13px;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 180px;
+            padding: 18px 16px;
+            background: #f8fafc;
+            border: none;
+            border-bottom: 4px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .tab:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        
+        .tab.active {
+            background: white;
+            color: white;
+            border-bottom: 4px solid;
+        }
+        
+        .tab.active.blue { background: #2563eb; border-color: #1e40af; }
+        .tab.active.orange { background: #ea580c; border-color: #c2410c; }
+        .tab.active.red { background: #dc2626; border-color: #991b1b; }
+        .tab.active.purple { background: #9333ea; border-color: #6b21a8; }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            background: #f8fafc;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .section-title.blue { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+        .section-title.orange { background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); }
+        .section-title.red { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); }
+        .section-title.purple { background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%); }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .card.blue { border-left: 6px solid #2563eb; background: #eff6ff; }
+        .card.orange { border-left: 6px solid #ea580c; background: #fff7ed; }
+        .card.red { border-left: 6px solid #dc2626; background: #fef2f2; }
+        .card.purple { border-left: 6px solid #9333ea; background: #faf5ff; }
+        
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .icon.check { color: #16a34a; }
+        .icon.alert { color: #dc2626; }
+        .icon.info { color: #2563eb; }
+        
+        .card-title {
+            flex: 1;
+        }
+        
+        .component-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        
+        .part-number {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .reference {
+            font-size: 12px;
+            color: #94a3b8;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        
+        .card-body {
+            margin-left: 39px;
+        }
+        
+        .card-body ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .card-body li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .card-body li:before {
+            content: "●";
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .alert-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .alert-box.warning {
+            background: #fee;
+            border: 2px solid #fca5a5;
+        }
+        
+        .alert-box.info {
+            background: #eff6ff;
+            border: 2px solid #93c5fd;
+        }
+        
+        .alert-box .icon {
+            font-size: 20px;
+        }
+        
+        .alert-box-content {
+            flex: 1;
+            font-size: 13px;
+        }
+        
+        .alert-box-content strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        
+        .alert-box.warning strong { color: #dc2626; }
+        .alert-box.info strong { color: #2563eb; }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .schedule-table th {
+            background: #334155;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .schedule-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .schedule-table tr:hover {
+            background: #f8fafc;
+        }
+        
+        .schedule-table .count-col {
+            font-weight: 700;
+            color: #1e293b;
+            background: #f1f5f9;
+            text-align: left;
+        }
+        
+        .schedule-table .check-yes {
+            background: #dcfce7;
+            color: #16a34a;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .schedule-table .check-mandatory {
+            background: #fee2e2;
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .ndt-option {
+            background: white;
+            border-left: 5px solid #64748b;
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .ndt-option h4 {
+            color: #1e293b;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .ndt-option ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .ndt-option li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: #475569;
+        }
+        
+        .ndt-option li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #64748b;
+        }
+        
+        .info-footer {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #fbbf24;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .info-footer h3 {
+            color: #92400e;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-footer ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-footer li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #78350f;
+            font-size: 14px;
+        }
+        
+        .info-footer li:before {
+            content: "●";
+            position: absolute;
+            left: 0;
+            color: #f59e0b;
+            font-weight: bold;
+        }
+        
+        .step-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2563eb;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .step-section h3 {
+            color: #1e293b;
+            font-size: 17px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            .tab {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CONTROL DE INSPECCIÓN</h1>
+            <p>Nose Wheel Assembly - P/N 3-1426</p>
+            <p class="subtitle">Goodrich Corporation - CMM 32-47-28</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab blue active" onclick="showTab(0)">Cambio de Neumático</button>
+            <button class="tab orange" onclick="showTab(1)">Programa NDT - Cambios</button>
+            <button class="tab orange" onclick="showTab(2)">Programa NDT - Tiempo</button>
+            <button class="tab red" onclick="showTab(3)">Procedimiento NDT</button>
+            <button class="tab purple" onclick="showTab(4)">Especiales</button>
+        </div>
+        
+        <!-- TAB 1: CAMBIO DE NEUMÁTICO -->
+        <div class="tab-content active">
+            <div class="section-title blue">EN CADA CAMBIO DE NEUMÁTICO</div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">MITADES DE RUEDA</div>
+                        <div class="part-number">P/N 75, 120</div>
+                        <div class="reference">Referencia: CHECK 2.A</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Inspección visual por daños (mellas, abolladuras, grietas)</li>
+                        <li>Inspección visual por corrosión (tubewell, beadseat, agujeros)</li>
+                        <li>Inspección de áreas con pintura desgastada</li>
+                        <li><strong>DESCARTAR</strong> si muestra signos de rodadura en contacto directo con pista</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">PERNOS</div>
+                        <div class="part-number">P/N 60</div>
+                        <div class="reference">Referencia: CHECK 2.B</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Inspección visual por grietas, daños superficiales y de rosca</li>
+                        <li><strong>DESCARTAR</strong> pernos rotos y pernos adyacentes a los rotos</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">TUERCAS</div>
+                        <div class="part-number">P/N 50</div>
+                        <div class="reference">Referencia: CHECK 2.C</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Inspección visual por daños de rosca y grietas</li>
+                        <li>Verificar función de bloqueo en cada cambio</li>
+                        <li>Medir torque de retroceso: <strong>mínimo 6.5 lb-in (0.7 Nm)</strong></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">RODAMIENTOS</div>
+                        <div class="part-number">Copas: P/N 110, 155 | Conos: P/N 10</div>
+                        <div class="reference">Referencia: CHECK 2.D</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Inspección de superficie descascarada → <strong>DESCARTAR</strong></li>
+                        <li>Inspección de mellas/abolladuras → <strong>DESCARTAR</strong> si se siente con uña</li>
+                        <li>Inspección de color incorrecto (negro, azul oscuro, púrpura = sobrecalentamiento) → <strong>DESCARTAR</strong></li>
+                        <li>Inspección de superficie grabada por agua → <strong>DESCARTAR</strong></li>
+                        <li>Inspección de daño en extremo de rodillos → <strong>DESCARTAR</strong></li>
+                        <li>Inspección de cono rayado → <strong>DESCARTAR</strong></li>
+                        <li>Inspección de jaula dañada → <strong>DESCARTAR</strong></li>
+                        <li>Verificar movimiento de copa en alojamiento (galga 0.002")</li>
+                        <li><strong>Llenar inmediatamente</strong> con grasa (Mobil SHC 100 o MIL-PRF-81322)</li>
+                    </ul>
+                    <div class="alert-box warning">
+                        <div class="icon alert">⚠️</div>
+                        <div class="alert-box-content">
+                            <strong>PRECAUCIÓN:</strong>
+                            NO MEZCLAR DIFERENTES MARCAS DE GRASA
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">SELLOS</div>
+                        <div class="part-number">P/N 5</div>
+                        <div class="reference">Referencia: CHECK 2.E</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Inspección visual del labio de goma</li>
+                        <li>Medir altura del labio con fixture (Figure 504) - <strong>mínimo 0.145"</strong></li>
+                        <li><strong>DESCARTAR</strong> si está agrietado, mellado, dañado por calor o muy duro/gastado</li>
+                    </ul>
+                    <div class="alert-box info">
+                        <div class="icon info">ℹ️</div>
+                        <div class="alert-box-content">
+                            <strong>NOTA:</strong>
+                            Los sellos necesitan 8 horas después de removerlos para recuperar forma
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card blue">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">EMPAQUE PREFORMADO Y GROMMET</div>
+                        <div class="part-number">P/N 65 y 40</div>
+                        <div class="reference">Referencia: CHECK 2.F</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Recomendado:</strong> Reemplazar en cada cambio de neumático</li>
+                        <li><strong>Si se reutiliza:</strong> Inspeccionar por grietas, cortes, debe tener ligero estiramiento</li>
+                        <li><strong>Obligatorio reemplazar</strong> cuando se realiza inspección NDT</li>
+                    </ul>
+                    <div class="alert-box info">
+                        <div class="icon info">ℹ️</div>
+                        <div class="alert-box-content">
+                            <strong>NOTA:</strong>
+                            Empaques necesitan 48 horas para recuperar forma correcta
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 2: PROGRAMA NDT - CAMBIOS -->
+        <div class="tab-content">
+            <div class="section-title orange">PROGRAMA DE INSPECCIÓN NDT - BASADO EN CAMBIOS</div>
+            
+            <div class="alert-box info">
+                <div class="icon info">ℹ️</div>
+                <div class="alert-box-content">
+                    <strong>Referencia: Figure 501</strong>
+                    Este programa define CUÁNDO se debe realizar inspección NDT según el número de cambios de neumático
+                </div>
+            </div>
+            
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">CAMBIO DE NEUMÁTICO #</th>
+                        <th style="width: 32.5%;">PENETRANTE O EDDY CURRENT</th>
+                        <th style="width: 32.5%;">PENETRANTE OBLIGATORIO<br>(Mitades completas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="count-col">Cambio 5</td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Cambios 8, 11, 14, 17</td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Cambio 20 y después<br><small style="font-weight: 400; color: #64748b;">(Cada 3er cambio: 20, 23, 26, 29...)</small></td>
+                        <td>—</td>
+                        <td class="check-mandatory">✓</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Cambio 21 y después<br><small style="font-weight: 400; color: #64748b;">(Cada cambio, excepto cuando toca obligatorio)</small></td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- TAB 3: PROGRAMA NDT - TIEMPO -->
+        <div class="tab-content">
+            <div class="section-title orange">PROGRAMA DE INSPECCIÓN NDT - BASADO EN TIEMPO</div>
+            
+            <div class="alert-box warning">
+                <div class="icon alert">⚠️</div>
+                <div class="alert-box-content">
+                    <strong>APLICABLE SOLO:</strong>
+                    Si transcurren más de 2 años entre cambios de neumático
+                </div>
+            </div>
+            
+            <div class="alert-box info" style="margin-top: 15px;">
+                <div class="icon info">ℹ️</div>
+                <div class="alert-box-content">
+                    <strong>CÁLCULO DE AÑOS (Referencia: Figure 502):</strong>
+                    Calcular desde fecha de instalación inicial en aeronave O desde fecha "DATE MFD" estampada en rueda
+                </div>
+            </div>
+            
+            <table class="schedule-table" style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">AÑOS DESDE INSTALACIÓN/FABRICACIÓN</th>
+                        <th style="width: 32.5%;">PENETRANTE O EDDY CURRENT</th>
+                        <th style="width: 32.5%;">PENETRANTE OBLIGATORIO<br>(Mitades completas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="count-col">Años 3, 6, 8</td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Año 10</td>
+                        <td>—</td>
+                        <td class="check-mandatory">✓</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Años 12, 14</td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Años 16, 18, 20<br><small style="font-weight: 400; color: #64748b;">(Años pares)</small></td>
+                        <td class="check-yes">✓</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td class="count-col">Años 17, 19, 21<br><small style="font-weight: 400; color: #64748b;">(Años impares)</small></td>
+                        <td>—</td>
+                        <td class="check-mandatory">✓</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- TAB 4: PROCEDIMIENTO NDT -->
+        <div class="tab-content">
+            <div class="section-title red">PROCEDIMIENTO CUANDO TOCA INSPECCIÓN NDT</div>
+            
+            <div class="alert-box info">
+                <div class="icon info">ℹ️</div>
+                <div class="alert-box-content">
+                    <strong>Referencia: CHECK 3</strong>
+                    Este procedimiento se ejecuta cuando el programa indica que corresponde hacer NDT (según secciones anteriores)
+                </div>
+            </div>
+            
+            <div class="step-section">
+                <h3>PASO 1: Realizar TODAS las inspecciones de "Cambio de Neumático"</h3>
+                <p style="margin-top: 10px; color: #475569; font-size: 14px;">
+                    ✓ Ejecutar TODAS las inspecciones de la primera pestaña<br>
+                    ✓ <strong style="color: #dc2626;">OBLIGATORIO REEMPLAZAR</strong> empaque preformado (P/N 65) y grommet (P/N 40)
+                </p>
+            </div>
+            
+            <div class="step-section">
+                <h3>PASO 2: Inspección NDT de Mitades de Rueda (P/N 115, 160)</h3>
+                <p style="margin-top: 10px; color: #64748b; font-size: 13px; font-style: italic;">Referencia: CHECK 3.B</p>
+                
+                <div class="alert-box info" style="margin-top: 15px; margin-bottom: 20px;">
+                    <div class="icon info">ℹ️</div>
+                    <div class="alert-box-content">
+                        <strong>PREPARACIÓN:</strong>
+                        • Remover toda contaminación (suciedad, grasa, residuo de neumático)<br>
+                        • Para Penetrante: <strong>OBLIGATORIO</strong> remover pintura y primer<br>
+                        • Para Eddy Current: remover pintura solo si está agrietada, astillada o rayada
+                    </div>
+                </div>
+                
+                <h4 style="margin-bottom: 15px; color: #1e293b; font-size: 16px;">Seleccionar UNA de las siguientes 3 opciones:</h4>
+                
+                <div class="ndt-option">
+                    <h4>OPCIÓN 1: Eddy Current con sonda beadseat diferencial contorneada</h4>
+                    <ul>
+                        <li>Usar "EDM standard" certificado con muesca: 0.030" prof. x 0.004-0.005" ancho x 0.120" largo</li>
+                        <li>Inspeccionar área beadseat (Figure 505)</li>
+                        <li><strong>DESCARTAR</strong> rueda agrietada</li>
+                        <li>Reparar corrosión (ver sección REPAIR del manual)</li>
+                    </ul>
+                </div>
+                
+                <div class="ndt-option">
+                    <h4>OPCIÓN 2: Eddy Current con máquina de inspección ajustable</h4>
+                    <ul>
+                        <li>Inspecciona flange, bead seat y tubewell (inspección completa)</li>
+                        <li>Operar a baja frecuencia (80-500 MHz)</li>
+                        <li>Calibrar para detectar defecto igual a muesca en "NDT standard"</li>
+                        <li><strong>DESCARTAR</strong> rueda agrietada</li>
+                        <li>Reparar corrosión (ver sección REPAIR del manual)</li>
+                    </ul>
+                </div>
+                
+                <div class="ndt-option">
+                    <h4>OPCIÓN 3: Inspección Penetrante (ASTM E1417 Type I, Method A, Level 2)</h4>
+                    <ul>
+                        <li><strong>OBLIGATORIO</strong> remover pintura y primer</li>
+                        <li>Dejar penetrante 30 minutos (recomendado)</li>
+                        <li>Usar protección de piel y ojos</li>
+                        <li>Inspeccionar por grietas o corrosión</li>
+                        <li><strong>DESCARTAR</strong> rueda agrietada</li>
+                        <li>Reparar corrosión (ver sección REPAIR del manual)</li>
+                    </ul>
+                    <div class="alert-box warning" style="margin-top: 12px;">
+                        <div class="icon alert">⚠️</div>
+                        <div class="alert-box-content">
+                            <strong>ADVERTENCIA:</strong>
+                            PREVENIR CONTACTO CON FLUIDO PENETRANTE. USAR PROTECCIÓN DE PIEL Y OJOS. PELIGROSO PARA PIEL, OJOS Y TRACTO RESPIRATORIO.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 5: ESPECIALES -->
+        <div class="tab-content">
+            <div class="section-title purple">INSPECCIONES ESPECIALES</div>
+            
+            <div class="card purple">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">RUEDA SOBRECALENTADA</div>
+                        <div class="part-number">Falla de rodamiento</div>
+                        <div class="reference">Referencia: CHECK 4</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Medir dureza Brinell en área de cubo alrededor de copa de rodamiento</li>
+                        <li>Medir entre agujeros de pernos</li>
+                        <li>Usar carga 500 kg y bola 10 mm</li>
+                        <li><strong>RECHAZAR</strong> ruedas con dureza &lt; 50 BHN</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card purple">
+                <div class="card-header">
+                    <div class="icon check">✓</div>
+                    <div class="card-title">
+                        <div class="component-name">RUEDA QUE RODÓ CON NEUMÁTICO DESINFLADO</div>
+                        <div class="reference">Referencia: CHECK 5</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Medir fuera de redondez en diámetro exterior de cada flange (Figure 506)</li>
+                        <li><strong>DESCARTAR</strong> si diferencia entre diámetro mayor y menor &gt; 0.030" (0.76 mm)</li>
+                        <li>Realizar inspección Penetrante o Eddy Current</li>
+                        <li><strong>DESCARTAR</strong> rueda agrietada</li>
+                        <li>Inspeccionar daño en flange (límites Figure 602)</li>
+                        <li><strong>DESCARTAR</strong> rueda con contacto de pista</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FOOTER INFO -->
+        <div class="info-footer" style="margin: 30px; margin-top: 0;">
+            <h3><span>📋</span> INFORMACIÓN GENERAL IMPORTANTE</h3>
+            <ul>
+                <li><strong>Grasa de rodamientos:</strong> Mobil Aviation Grease SHC 100 (código 530063) o MIL-PRF-81322</li>
+                <li><strong>Llaves de torque:</strong> Precisión de 4% o mejor</li>
+                <li><strong>Penetrante:</strong> ASTM E1417 Type I, Method A, Level 2</li>
+                <li><strong>Reemplazos:</strong> Se permiten equivalentes para equipos listados</li>
+                <li><strong>CRÍTICO:</strong> REEMPLAZAR empaque preformado (P/N 65) y grommet (P/N 40) OBLIGATORIO cuando se realiza inspección NDT</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(index) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Desactivar todos los tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Activar el tab y contenido seleccionado
+            contents[index].classList.add('active');
+            tabs[index].classList.add('active');
+            
+            // Scroll suave al inicio
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
